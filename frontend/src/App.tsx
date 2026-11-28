@@ -2726,6 +2726,12 @@ function PresentationsPage() {
     sendProjectionAudienceEvent({ event: 'scroll-progress', scrollProgress: progress });
   }
 
+  function handlePresenterScrollProgress(progress: number) {
+    const nextProgress = clampNumber(progress, 0, 1);
+    setPresentationScrollProgress(nextProgress);
+    sendProjectionState({ ...getProjectionState(), scrollProgress: nextProgress });
+  }
+
   function handleSlidePointerMove(event: React.PointerEvent<HTMLElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     setPointer({
@@ -2887,6 +2893,9 @@ function PresentationsPage() {
             <span>{selectedIndex + 1} of {songs.length} · {presentationItemKind(selectedItem)}</span>
           </div>
           <div className="presentation-presenter-actions">
+            <button className="secondary-action" onClick={() => { setPresenting(false); setShowSlideOverview(false); }}>
+              <ChevronLeft size={17} /> Back
+            </button>
             <button className={`secondary-action ${showSlideOverview ? 'is-live' : ''}`} onClick={() => setShowSlideOverview((visible) => !visible)}>
               <ListMusic size={17} />
               {showSlideOverview ? 'Hide slides' : 'All slides'}
@@ -2953,7 +2962,7 @@ function PresentationsPage() {
                 zoom={presentationScreenZoom}
                 zoomOrigin={presentationZoomOrigin}
                 scrollProgress={presentationScrollProgress}
-                onScrollProgressChange={setPresentationScrollProgress}
+                onScrollProgressChange={handlePresenterScrollProgress}
                 pointer={pointer}
                 pointerMode={pointerMode}
                 onPointerMove={handleSlidePointerMove}

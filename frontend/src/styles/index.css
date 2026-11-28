@@ -1380,6 +1380,11 @@ h2 {
 }
 
 .presentation-presenter {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
   min-height: calc(100vh - 112px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -2683,8 +2688,14 @@ h2 {
 }
 
 .presentation-presenter-header {
+  min-width: 0;
+  max-width: 100%;
   justify-content: space-between;
   gap: 18px;
+}
+
+.presentation-presenter-header > div:first-child {
+  min-width: 0;
 }
 
 .presentation-presenter-header h1 {
@@ -2707,6 +2718,8 @@ h2 {
 }
 
 .presentation-presenter-actions {
+  min-width: 0;
+  max-width: 100%;
   gap: 9px;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -2822,6 +2835,9 @@ h2 {
 }
 
 .presentation-presenter-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(250px, 320px);
@@ -2997,6 +3013,9 @@ h2 {
 }
 
 .presenter-footer {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 64px;
   justify-content: space-between;
   gap: 14px;
@@ -3004,8 +3023,9 @@ h2 {
 }
 
 .presenter-slide-strip {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
   min-height: 58px;
   display: flex;
   align-items: center;
