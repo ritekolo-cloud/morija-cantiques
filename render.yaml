@@ -26,9 +26,7 @@ services:
         value: production
 
       - key: DATABASE_URL
-        fromDatabase:
-          name: morija-db
-          property: connectionString
+        sync: false
 
       - key: JWT_SECRET
         generateValue: true
@@ -84,6 +82,6 @@ services:
       - key: EMAIL_FROM
         value: "Morija-Cantiques <noreply@morijacantiques.com>"
 
-databases:
-  - name: morija-db
-    plan: free
+# DATABASE_URL must point to a durable external PostgreSQL database (for
+# example Neon). Do not provision a free Render Postgres database here: free
+# Render databases expire and would delete user-submitted songs.

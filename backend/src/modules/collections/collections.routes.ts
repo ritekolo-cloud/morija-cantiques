@@ -5,6 +5,7 @@ import { sendSuccess, sendCreated, parsePagination, buildPaginationMeta } from '
 import { AppError } from '../../middleware/error.middleware';
 import { categoryCodeFromSlug, toCollection, toSong } from '../../utils/hymnMapper';
 import { z } from 'zod';
+import { createHash } from 'node:crypto';
 import { requireAuth } from '../../middleware/auth.middleware';
 import { submissionLimiter } from '../../middleware/rateLimit.middleware';
 
@@ -151,7 +152,22 @@ router.post('/sincerite/songs', submissionLimiter, requireAuth, async (req: Requ
     const nextCategoryOrder = (lastHymn?.categoryOrder ?? 0) + 1;
     const nextSourceOrder = (globalMax?.sourceOrder ?? 0) + 1;
     const songNumber = String(nextCategoryOrder);
-    const sourceId = `sincerite:user:${Date.now()}`;
+    // Keep a deterministic identity for user submissions. This makes retries
+    // safe and prevents a refresh/re-submit from creating a second copy.
+    const submissionKey = createHash('sha256')
+      .update(`${title.trim().toLocaleLowerCase()}\n${lyrics.trim()}`)
+      .digest('hex')
+      .slice(0, 40);
+    const sourceId = `sincerite:user:${submissionKey}`;
+
+    const existing = await prisma.hymn.findUnique({
+      where: { sourceId },
+      include: { category: true },
+    });
+    if (existing) {
+      sendSuccess(res, toSong(existing), 'Song already exists');
+      return;
+    }
 
     // Build lyrics lines and verses from raw text
     const lyricsLines = lyrics.split('\n');
